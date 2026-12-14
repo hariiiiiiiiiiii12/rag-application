@@ -1,5 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from supabase import create_client, Client
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+supabase_url = os.getenv("SUPABASE_API_URL")
+supabase_key = os.getenv("SUPABASE_SERVICE_KEY")
+
+if not supabase_key or not supabase_url:
+    raise ValueError("Missing Supabase creds")
+
+supabase: Client = create_client(supabase_url, supabase_key)
  
 # Create FastAPI app
 app = FastAPI(
@@ -29,6 +42,15 @@ async def health_check():
         "status": "healthy",
         "version": "1.0.0"
     }
+
+@app.get("/posts")
+async def get_all_posts():
+    """Get all blog posts"""
+    try:
+        result = supabase.table('posts').select("*").order("created_at", desc=True).execute()
+        return result.data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail = str(e))
 
 if __name__ == "__main__":
     import uvicorn
