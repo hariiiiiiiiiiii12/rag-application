@@ -3,3 +3,4 @@ _pycache_/
 *.pyc
 server/__pycache__
 .env
+note.txt
