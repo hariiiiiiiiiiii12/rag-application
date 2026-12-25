@@ -1,19 +1,10 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from supabase import create_client, Client
 from dotenv import load_dotenv
-import os
-
-load_dotenv()
-
-supabase_url = os.getenv("SUPABASE_API_URL")
-supabase_key = os.getenv("SUPABASE_SERVICE_KEY")
-
-if not supabase_key or not supabase_url:
-    raise ValueError("Missing Supabase creds")
-
-supabase: Client = create_client(supabase_url, supabase_key)
+from routers import users
  
+load_dotenv() 
+
 # Create FastAPI app
 app = FastAPI(
     title="Six-Figure AI Engineering API",
@@ -31,6 +22,9 @@ app.add_middleware(
 )
 
 
+app.include_router(users.router) 
+
+
 # Health check endpoints
 @app.get("/")
 async def root():
@@ -42,15 +36,6 @@ async def health_check():
         "status": "healthy",
         "version": "1.0.0"
     }
-
-@app.get("/posts")
-async def get_all_posts():
-    """Get all blog posts"""
-    try:
-        result = supabase.table('posts').select("*").order("created_at", desc=True).execute()
-        return result.data
-    except Exception as e:
-        raise HTTPException(status_code=500, detail = str(e))
 
 if __name__ == "__main__":
     import uvicorn

@@ -4,3 +4,4 @@ _pycache_/
 server/__pycache__
 .env
 note.txt
+node_modules
